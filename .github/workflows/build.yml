@@ -1,0 +1,49 @@
+
+name: Build ULTRON APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'ultron-main.zip'
+      - '.github/workflows/build.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android tools
+        run: |
+          sdkmanager "platforms;android-23" "build-tools;28.0.3"
+          echo "$ANDROID_HOME/build-tools/28.0.3" >> $GITHUB_PATH
+          mkdir -p /usr/lib/android-sdk/platforms
+          ln -s "$ANDROID_HOME/platforms/android-23" /usr/lib/android-sdk/platforms/android-23
+          ln -s "$ANDROID_HOME/build-tools/28.0.3/dx" /usr/local/bin/dalvik-exchange
+
+      - name: Extract source
+        run: unzip -q ultron-main.zip
+
+      - name: Build APK
+        run: |
+          cd ultron-main/android
+          chmod +x build.sh
+          ./build.sh
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ULTRON-APK
+          path: ultron-main/android/build/ULTRON.apk
