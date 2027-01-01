@@ -24,7 +24,8 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
-
+        with: 
+          packages: platform-tools
       - name: Install Android tools
         run: |
           sdkmanager "platforms;android-23" "build-tools;28.0.3"
